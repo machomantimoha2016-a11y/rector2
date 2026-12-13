@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1621">
+<title>Rector</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;}
+body{background:#0a0a0a;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px;overscroll-behavior:none;}
+#app{width:100%;max-width:420px;height:90vh;max-height:820px;background:#17212b;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8);border:1px solid #1f2a36;display:flex;flex-direction:column;position:relative;}
+.auth-screen{padding:30px 24px;display:flex;flex-direction:column;justify-content:center;height:100%;gap:12px;background:#0e1621;overflow-y:auto;}
+.logo{width:88px;height:88px;background:#1e1e1e;border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;border:3px solid #FFD700;box-shadow:0 0 40px rgba(255,215,0,.25);padding:6px;flex-shrink:0;}
+.logo span{font-size:32px;font-weight:900;color:#FFD700;font-family:'Arial Black',sans-serif;letter-spacing:-2px;line-height:1;}
+.auth-title{color:#e1e9f0;font-size:22px;font-weight:700;text-align:center;}
+.auth-sub{color:#5e7a94;font-size:13px;text-align:center;margin-bottom:6px;line-height:1.4;}
+.auth-label{color:#7a8fa0;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;padding-left:4px;}
+.auth-input{width:100%;background:#17212b;border:1px solid #1f2a36;border-radius:12px;padding:13px 16px;color:#e1e9f0;font-size:15px;outline:none;}
+.auth-input:focus{border-color:#FFD700;}
+.auth-field{position:relative;}
+.eye-btn{position:absolute;right:12px;bottom:13px;background:none;border:none;color:#7a8fa0;font-size:18px;cursor:pointer;}
+.auth-btn{width:100%;background:#FFD700;color:#0a0a0a;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;}
+.auth-switch{color:#5e7a94;font-size:14px;text-align:center;margin-top:6px;cursor:pointer;}
+.auth-switch b{color:#FFD700;}
+.auth-error{color:#ff5c5c;font-size:13px;text-align:center;min-height:16px;}
+.auth-hint{color:#3e566d;font-size:11px;text-align:center;}
+.status{color:#4ade80;font-size:12px;text-align:center;margin-top:10px;}
+.status.err{color:#ff5c5c;}
+.app-screen{display:none;flex-direction:column;height:100%;}
+.app-screen.active{display:flex;}
+.header{background:#17212b;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1f2a36;flex-shrink:0;}
+.h-icon{width:38px;height:38px;background:#1e1e1e;border-radius:10px;display:flex;align-items:center;justify-content:center;border:2px solid #FFD700;flex-shrink:0;padding:4px;}
+.h-icon span{font-size:15px;font-weight:900;color:#FFD700;font-family:'Arial Black',sans-serif;letter-spacing:-1px;line-height:1;}
+.h-title{color:#e1e9f0;font-size:16px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.h-crystals{background:#1e1e1e;border:1.5px solid #00E5FF;border-radius:16px;padding:5px 12px;color:#00E5FF;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;}
+.search-bar{padding:8px 14px;background:#17212b;flex-shrink:0;}
+.search-bar input{width:100%;background:#0e1621;border:1px solid #1f2a36;border-radius:20px;padding:9px 16px;color:#e1e9f0;font-size:14px;outline:none;}
+.chat-list{flex:1;overflow-y:auto;padding:4px 0;}
+.chat-item{display:flex;align-items:center;padding:11px 16px;gap:13px;cursor:pointer;}
+.chat-item:hover{background:#1e2a36;}
+.chat-av{width:52px;height:52px;border-radius:50%;background:#2b3a4a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#e1e9f0;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;}
+.chat-av.gold{background:#1e1e1e;border:2px solid #FFD700;color:#FFD700;font-size:22px;font-weight:900;}
+.chat-info{flex:1;min-width:0;}
+.chat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.chat-name{color:#e1e9f0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chat-time{color:#5e7a94;font-size:11px;flex-shrink:0;margin-left:8px;}
+.chat-prev{display:flex;justify-content:space-between;align-items:center;}
+.chat-msg{color:#5e7a94;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
+.bottom-nav{background:#17212b;border-top:1px solid #1f2a36;display:flex;justify-content:space-around;padding:6px 0 calc(8px + env(safe-area-inset-bottom));flex-shrink:0;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;color:#5e7a94;font-size:10px;cursor:pointer;padding:4px 8px;border-radius:8px;min-width:56px;}
+.nav-item.active,.nav-item:hover{color:#FFD700;}
+.nav-item .ic{font-size:20px;line-height:1;}
+.chat-screen{position:absolute;inset:0;background:#0e1621;display:none;flex-direction:column;z-index:20;}
+.chat-screen.open{display:flex;}
+.chat-head{background:#17212b;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1f2a36;flex-shrink:0;padding-top:calc(10px + env(safe-area-inset-top));}
+.back{color:#FFD700;font-size:26px;cursor:pointer;padding:0 6px;line-height:1;}
+.chat-head .chat-av{width:40px;height:40px;font-size:16px;}
+.chat-head-name{color:#e1e9f0;font-size:15px;font-weight:600;}
+.chat-head-status{color:#5e7a94;font-size:11px;}
+.messages{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:6px;}
+.msg{max-width:78%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;word-wrap:break-word;animation:pop .15s ease;}
+@keyframes pop{from{transform:scale(.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+.msg.in{align-self:flex-start;background:#1e2a36;color:#e1e9f0;border-bottom-left-radius:4px;}
+.msg.out{align-self:flex-end;background:#FFD700;color:#0a0a0a;border-bottom-right-radius:4px;font-weight:500;}
+.msg-time{font-size:10px;opacity:.6;margin-left:6px;}
+.empty-hint{text-align:center;color:#5e7a94;padding:40px 20px;font-size:14px;line-height:1.5;}
+.input-bar{background:#17212b;border-top:1px solid #1f2a36;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-shrink:0;padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+.input-bar input{flex:1;background:#0e1621;border:1px solid #1f2a36;border-radius:22px;padding:11px 16px;color:#e1e9f0;font-size:15px;outline:none;}
+.send-btn{background:#FFD700;color:#0a0a0a;border:none;width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.contacts-screen,.settings-screen,.shop-screen{position:absolute;inset:0;background:#0e1621;display:none;flex-direction:column;z-index:15;}
+.contacts-screen.open,.settings-screen.open,.shop-screen.open{display:flex;}
+.contacts-head{background:#17212b;padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1f2a36;flex-shrink:0;padding-top:calc(12px + env(safe-area-inset-top));}
+.contacts-head-title{color:#e1e9f0;font-size:16px;font-weight:600;flex:1;}
+.add-btn{background:#FFD700;color:#0a0a0a;border:none;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;}
+.add-form{padding:14px;background:#17212b;border-bottom:1px solid #1f2a36;display:none;flex-direction:column;gap:8px;}
+.add-form.open{display:flex;}
+.add-form input{width:100%;background:#0e1621;border:1px solid #1f2a36;border-radius:12px;padding:12px 14px;color:#e1e9f0;font-size:15px;outline:none;text-align:center;}
+.add-form-err{color:#ff5c5c;font-size:12px;min-height:14px;text-align:center;}
+.add-form-btns{display:flex;gap:8px;}
+.add-form-btns button{flex:1;border:none;border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-save{background:#FFD700;color:#0a0a0a;}
+.btn-cancel{background:#1f2a36;color:#e1e9f0;}
+.contacts-list{flex:1;overflow-y:auto;padding:4px 0;}
+.contact-item{display:flex;align-items:center;padding:11px 16px;gap:12px;cursor:pointer;}
+.contact-av{width:48px;height:48px;border-radius:50%;background:#2b3a4a;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#e1e9f0;flex-shrink:0;background-size:cover;background-position:center;}
+.contact-info{flex:1;min-width:0;}
+.contact-name{color:#e1e9f0;font-size:15px;font-weight:600;}
+.contact-uname{color:#5e7a94;font-size:12px;}
+.settings-body{flex:1;overflow-y:auto;padding:14px;}
+.settings-card{background:#17212b;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid #1f2a36;text-align:center;}
+.profile-avatar{width:100px;height:100px;border-radius:50%;background:#2b3a4a;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:#e1e9f0;margin:0 auto 12px;border:3px solid #FFD700;background-size:cover;background-position:center;}
+.profile-name{color:#e1e9f0;font-size:18px;font-weight:700;margin-bottom:2px;}
+.profile-uname{color:#5e7a94;font-size:14px;}
+.my-code-card{background:linear-gradient(135deg,#1e1e1e,#2a2a2a);border:2px solid #FFD700;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px;}
+.my-code-label{color:#7a8fa0;font-size:11px;text-transform:uppercase;margin-bottom:6px;}
+.my-code-value{color:#FFD700;font-size:22px;font-weight:900;font-family:'Courier New',monospace;margin:4px 0;user-select:all;}
+.my-code-copy{background:#FFD700;color:#0a0a0a;border:none;border-radius:10px;padding:8px 18px;font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;}
+.settings-card .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1f2a36;color:#e1e9f0;font-size:13px;text-align:left;}
+.settings-card .row:last-child{border-bottom:none;}
+.settings-card .row b{color:#FFD700;}
+.danger-btn{width:100%;background:#5c1f1f;color:#ff8a8a;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;}
+.shop-body{flex:1;overflow-y:auto;padding:14px;background:#000;}
+.shop-balance{background:linear-gradient(135deg,#0d1f24,#1a3a42);border:2px solid #00E5FF;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px;}
+.shop-balance-label{color:#7a8fa0;font-size:11px;text-transform:uppercase;}
+.shop-balance-value{color:#00E5FF;font-size:32px;font-weight:900;margin-top:4px;}
+.gift-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.gift-card{border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer;overflow:hidden;border:1px solid rgba(255,255,255,0.1);}
+.gift-visual{width:60px;height:60px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;}
+.gift-visual .g-emoji{font-size:44px;line-height:1;}
+.gift-badge{position:absolute;top:0;right:0;background:rgba(0,0,0,.6);color:#e1e9f0;font-size:9px;padding:2px 6px;border-bottom-left-radius:8px;}
+.gift-name{color:#8e8e93;font-size:10px;font-weight:600;line-height:1.1;margin-bottom:4px;}
+.gift-price{color:#FFD700;font-size:11px;font-weight:700;}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#17212b;border-radius:20px;padding:24px;width:100%;max-width:360px;border:1px solid #333;text-align:center;max-height:90vh;overflow-y:auto;color:#e1e9f0;}
+.modal-title{color:#e1e9f0;font-size:18px;font-weight:700;margin-bottom:8px;}
+.modal-close{background:#1f2a36;color:#e1e9f0;border:none;border-radius:12px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;width:100%;}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#00E5FF;color:#0a0a0a;padding:12px 24px;border-radius:14px;font-size:14px;font-weight:700;z-index:100;transition:transform .3s;max-width:340px;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:480px){body{padding:0;}#app{height:100vh;height:100dvh;max-height:none;border-radius:0;max-width:none;}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="auth-screen" id="authScreen">
+    <div class="logo"><span>Rector</span></div>
+    <div class="auth-title" id="authTitle">Вход в Rector</div>
+    <div class="auth-sub" id="authSub">Имя и пароль — любые буквы</div>
+    <div><div class="auth-label">Username</div><input class="auth-input" id="inpLogin" placeholder="алёша / alex_2025"></div>
+    <div id="nameField" style="display:none;"><div class="auth-label">Имя</div><input class="auth-input" id="inpName" placeholder="Александр"></div>
+    <div><div class="auth-label">Пароль</div><div class="auth-field"><input class="auth-input" id="inpPass" type="password" placeholder="Пароль"><button class="eye-btn" onclick="toggleEye()">👁</button></div></div>
+    <div class="auth-hint">Можно: а-я, a-z, 0-9, _</div>
+    <div class="auth-error" id="authErr"></div>
+    <button class="auth-btn" onclick="doAuth()" id="authBtn">Войти</button>
+    <div class="auth-switch" id="authSwitch" onclick="toggleMode()">Нет аккаунта? <b>Регистрация</b></div>
+    <div class="status" id="firebaseStatus">Подключение...</div>
+  </div>
+
+  <div class="app-screen" id="mainScreen">
+    <div class="header">
+      <div class="h-icon"><span>Rector</span></div>
+      <div class="h-title" id="meName">Rector</div>
+      <div class="h-crystals" onclick="openShop()">💎 <span id="headerCrystals">0</span></div>
+      <div onclick="switchTab('settings')" style="font-size:20px;cursor:pointer;">👤</div>
+    </div>
+    <div class="search-bar"><input id="searchInp" placeholder="Поиск..." oninput="renderChatList()"></div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="switchTab('chats')"><span class="ic">💬</span><span>Чаты</span></div>
+      <div class="nav-item" onclick="switchTab('contacts')"><span class="ic">👥</span><span>Контакты</span></div>
+      <div class="nav-item" onclick="switchTab('settings')"><span class="ic">⚙️</span><span>Профиль</span></div>
+    </div>
+  </div>
+
+  <div class="chat-screen" id="chatScreen">
+    <div class="chat-head">
+      <span class="back" onclick="closeChat()">‹</span>
+      <div class="chat-av" id="chatAv">?</div>
+      <div style="flex:1;min-width:0;"><div class="chat-head-name" id="chatName">Чат</div><div class="chat-head-status" id="chatStatus">@</div></div>
+    </div>
+    <div class="messages" id="messagesArea"></div>
+    <div class="input-bar">
+      <input id="msgInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <div class="contacts-screen" id="contactsScreen">
+    <div class="contacts-head"><span class="back" onclick="closeContacts()">‹</span><div class="contacts-head-title">Контакты</div><button class="add-btn" onclick="toggleAddForm()">＋</button></div>
+    <div class="add-form" id="addForm">
+      <input id="addCode" placeholder="ID-код: R-XXXX-XXXX">
+      <div class="add-form-err" id="addErr"></div>
+      <div class="add-form-btns"><button class="btn-cancel" onclick="toggleAddForm()">Отмена</button><button class="btn-save" onclick="addContact()">Добавить</button></div>
+    </div>
+    <div class="contacts-list" id="contactsList"></div>
+  </div>
+
+  <div class="settings-screen" id="settingsScreen">
+    <div class="contacts-head"><span class="back" onclick="closeSettings()">‹</span><div class="contacts-head-title">Профиль</div></div>
+    <div class="settings-body">
+      <div class="settings-card">
+        <div class="profile-avatar" id="profileAvatarDisplay">?</div>
+        <div class="profile-name" id="profileName">Name</div>
+        <div class="profile-uname" id="profileUsername">@username</div>
+      </div>
+      <div class="my-code-card">
+        <div class="my-code-label">Ваш ID-код</div>
+        <div class="my-code-value" id="myCode">—</div>
+        <button class="my-code-copy" onclick="copyMyCode()">📋 Скопировать</button>
+      </div>
+      <div class="settings-card">
+        <div class="row"><span>Кристаллы</span><b id="setCrystals">0</b></div>
+        <div class="row"><span>Контактов</span><b id="setContactsCount">0</b></div>
+      </div>
+      <div class="settings-card"><button class="danger-btn" onclick="logout()">Выйти</button></div>
+    </div>
+  </div>
+
+  <div class="shop-screen" id="shopScreen">
+    <div class="contacts-head"><span class="back" onclick="closeShop()">‹</span><div class="contacts-head-title">Магазин</div></div>
+    <div class="shop-body">
+      <div class="shop-balance"><div class="shop-balance-label">Баланс</div><div class="shop-balance-value"><span id="shopCrystals">0</span> 💎</div></div>
+      <div class="gift-grid" id="giftGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== FIREBASE ===== */
+var firebaseConfig = {
+  apiKey: "AIzaSyDFNkF3zTVJWTFN2PatF3Hv-P2ACMtZg1c",
+  authDomain: "rector-e5abe.firebaseapp.com",
+  databaseURL: "https://rector-e5abe-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "rector-e5abe",
+  storageBucket: "rector-e5abe.firebasestorage.app",
+  messagingSenderId: "14006122619",
+  appId: "1:14006122619:web:8d33f38e6a0c5227584ade"
+};
+
+var db = null;
+var firebaseOK = false;
+
+function setStatus(txt, isErr) {
+  var el = document.getElementById('firebaseStatus');
+  if (!el) return;
+  el.textContent = txt;
+  el.className = 'status' + (isErr ? ' err' : '');
+}
+
+try {
+  if (firebase && firebase.initializeApp) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    firebaseOK = true;
+    setStatus('✅ Сервер подключён');
+  } else {
+    setStatus('❌ Firebase SDK не загрузился', true);
+  }
+} catch(e) {
+  setStatus('❌ Ошибка Firebase: ' + e.message, true);
+}
+
+/* ===== ХЕЛПЕРЫ ===== */
+function $(id){ return document.getElementById(id); }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dialogKey(a,b){ return [a,b].sort().join('__'); }
+function nowTime(){ var d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+/* ВАЛИДАЦИЯ: РУССКИЕ + АНГЛИЙСКИЕ БУКВЫ */
+function isValidChars(str){
+  if (!str) return false;
+  return /^[a-zA-Zа-яА-ЯёЁ0-9_]+$/.test(str);
+}
+function isValidUsername(str){ return isValidChars(str) && str.length >= 2 && str.length <= 30; }
+function isValidPassword(str){ return isValidChars(str) && str.length >= 3 && str.length <= 40; }
+
+function genCode(){
+  return 'R-' + Math.floor(1000 + Math.random()*9000) + '-' + Math.floor(1000 + Math.random()*9000);
+}
+
+/* ===== СОСТОЯНИЕ ===== */
+var mode = 'login';
+var currentUserKey = null;   // ключ в firebase (username нижним регистром)
+var currentUser = null;      // объект пользователя
+var currentChat = null;      // ключ собеседника
+var contactsList = [];       // массив ключей
+var messagesListener = null;
+var contactsListener = null;
+
+/* ===== ПОДАРКИ ===== */
+var GIFT_CATALOG = [];
+(function(){
+  var basics = [
+    {n:'Сердечко', e:'❤️', p:100}, {n:'Роза', e:'🌹', p:250}, {n:'Мишка', e:'🧸', p:500},
+    {n:'Звезда', e:'⭐', p:1000}, {n:'Кубок', e:'🏆', p:2500}, {n:'Кольцо', e:'💍', p:5000},
+    {n:'Корона', e:'👑', p:10000}, {n:'Алмаз', e:'💎', p:50000}, {n:'Дракон', e:'🐉', p:100000},
+    {n:'Единорог', e:'🦄', p:250000}, {n:'Ракета', e:'🚀', p:500000}, {n:'Замок', e:'🏰', p:1000000}
+  ];
+  var divine = [
+    {n:'Императорский трон', e:'👑🪑', p:500000000000000},
+    {n:'Корона Вселенной', e:'👑🌌', p:1000000000000000},
+    {n:'Скипетр Богов', e:'🏆⚡', p:2500000000000000},
+    {n:'Жемчужина Титана', e:'💎🌊', p:5000000000000000},
+    {n:'Кольцо Абсолюта', e:'💍✨', p:10000000000000000},
+    {n:'Звезда Создателя', e:'⭐🌟', p:25000000000000000},
+    {n:'Пламя Вселенной', e:'🔥🌌', p:50000000000000000},
+    {n:'Дракон Вечности', e:'🐉⏳', p:100000000000000000},
+    {n:'Сердце Галактики', e:'💖🌌', p:250000000000000000},
+    {n:'Абсолютный Лев', e:'🦁👑', p:500000000000000000},
+    {n:'Кристалл Бесконечности', e:'💎♾️', p:1000000000000000000},
+    {n:'Трон Дьявола', e:'😈👑', p:2500000000000000000},
+    {n:'Крылья Ангела', e:'👼🪶', p:5000000000000000000},
+    {n:'Корона Демиурга', e:'👑🌟', p:10000000000000000000},
+    {n:'Божественный Феникс', e:'🔥🦅', p:25000000000000000000},
+    {n:'Вселенский Разум', e:'🧠🌌', p:50000000000000000000},
+    {n:'Бог Войны', e:'⚔️👑', p:100000000000000000000},
+    {n:'Длань Творца', e:'🤲✨', p:250000000000000000000},
+    {n:'Сфера Абсолюта', e:'🔮♾️', p:500000000000000000000},
+    {n:'Творец Реальности', e:'🌌👑', p:1000000000000000000000}
+  ];
+  basics.forEach(function(g, i){
+    GIFT_CATALOG.push({ id:'basic_'+i, emoji:g.e, name:g.n, price:g.p, rarity:'Обычный', bg:'linear-gradient(135deg,#1a1a2e,#2a1a3e)' });
+  });
+  divine.forEach(function(g, i){
+    GIFT_CATALOG.push({ id:'divine_'+i, emoji:g.e, name:g.n, price:g.p, rarity:'Божественный', bg:'linear-gradient(135deg,#000,#4a4a00)' });
+  });
+})();
+
+/* ===== АВТОРИЗАЦИЯ ===== */
+function toggleEye(){
+  var i = $('inpPass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+
+function toggleMode(){
+  mode = (mode === 'login') ? 'register' : 'login';
+  $('authTitle').textContent = mode === 'login' ? 'Вход в Rector' : 'Регистрация';
+  $('authSub').textContent = mode === 'login' ? 'Имя и пароль — любые буквы' : 'Придумайте username, имя и пароль';
+  $('nameField').style.display = mode === 'login' ? 'none' : 'block';
+  $('authBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+  $('authSwitch').innerHTML = mode === 'login' ? 'Нет аккаунта? <b>Регистрация</b>' : 'Уже есть аккаунт? <b>Войти</b>';
+  $('authErr').textContent = '';
+}
+
+function doAuth(){
+  if (!firebaseOK) { $('authErr').textContent = 'Сервер не подключён'; return; }
+  
+  var login = $('inpLogin').value.trim();
+  var name = $('inpName').value.trim();
+  var pass = $('inpPass').value.trim();
+  var err = $('authErr');
+  err.textContent = '';
+  
+  if (!login) { err.textContent = 'Введите username'; return; }
+  if (!isValidUsername(login)) { err.textContent = 'Username: только буквы (рус/англ), цифры, _, 2-30 символов'; return; }
+  if (!pass) { err.textContent = 'Введите пароль'; return; }
+  if (!isValidPassword(pass)) { err.textContent = 'Пароль: только буквы (рус/англ), цифры, _, 3-40 символов'; return; }
+  
+  // Ключ всегда нижний регистр
+  var key = login.toLowerCase();
+  
+  db.ref('users/' + key).once('value').then(function(snap){
+    var existing = snap.val();
+    
+    if (mode === 'register') {
+      if (existing) { err.textContent = 'Это имя уже занято'; return; }
+      
+      // Генерируем уникальный код
+      var tryCode = genCode();
+      
+      var newUser = {
+        username: login,
+        displayName: name || login,
+        pass: pass,
+        code: tryCode,
+        crystals: 100,
+        avatar: '',
+        createdAt: Date.now()
+      };
+      
+      db.ref('users/' + key).set(newUser).then(function(){
+        currentUserKey = key;
+        currentUser = newUser;
+        localStorage.setItem('r_session', key);
+        enterApp();
+      }).catch(function(e){
+        err.textContent = 'Ошибка регистрации: ' + e.message;
+      });
+    } else {
+      if (!existing) { err.textContent = 'Пользователь не найден'; return; }
+      if (existing.pass !== pass) { err.textContent = 'Неверный пароль'; return; }
+      
+      currentUserKey = key;
+      currentUser = existing;
+      localStorage.setItem('r_session', key);
+      enterApp();
+    }
+  }).catch(function(e){
+    err.textContent = 'Ошибка сервера: ' + e.message;
+  });
+}
+
+function enterApp(){
+  $('authScreen').style.display = 'none';
+  $('mainScreen').classList.add('active');
+  $('meName').textContent = currentUser.displayName;
+  updateCrystals();
+  loadContacts();
+  renderChatList();
+}
+
+function logout(){
+  if (!confirm('Выйти?')) return;
+  localStorage.removeItem('r_session');
+  if (messagesListener) messagesListener.off();
+  if (contactsListener) contactsListener.off();
+  location.reload();
+}
+
+/* ===== КРИСТАЛЛЫ ===== */
+function updateCrystals(){
+  var c = currentUser ? (currentUser.crystals || 0) : 0;
+  var display = c.toLocaleString();
+  ['headerCrystals', 'shopCrystals', 'setCrystals'].forEach(function(id){
+    var el = $(id);
+    if (el) el.textContent = display;
+  });
+}
+
+function addCrystals(amount){
+  if (!currentUser) return;
+  currentUser.crystals = (currentUser.crystals || 0) + amount;
+  db.ref('users/' + currentUserKey + '/crystals').set(currentUser.crystals);
+  updateCrystals();
+}
+
+/* ===== КОНТАКТЫ ===== */
+function loadContacts(){
+  if (contactsListener) contactsListener.off();
+  contactsListener = db.ref('contacts/' + currentUserKey);
+  contactsListener.on('value', function(snap){
+    var data = snap.val() || {};
+    contactsList = Object.keys(data);
+    renderChatList();
+    if ($('settingsScreen').classList.contains('open')) renderSettings();
+  });
+}
+
+function toggleAddForm(){ $('addForm').classList.toggle('open'); }
+
+function addContact(){
+  var code = $('addCode').value.trim();
+  var err = $('addErr');
+  err.textContent = '';
+  
+  if (!code) { err.textContent = 'Введите код'; return; }
+  
+  // Ищем пользователя по коду
+  db.ref('users').once('value').then(function(snap){
+    var allUsers = snap.val() || {};
+    var found = null;
+    Object.keys(allUsers).forEach(function(k){
+      if (allUsers[k].code === code) found = k;
+    });
+    
+    if (!found) { err.textContent = 'Пользователь с таким кодом не найден'; return; }
+    if (found === currentUserKey) { err.textContent = 'Это ваш код'; return; }
+    if (contactsList.indexOf(found) !== -1) { err.textContent = 'Уже добавлен'; return; }
+    
+    db.ref('contacts/' + currentUserKey + '/' + found).set(true).then(function(){
+      $('addCode').value = '';
+      $('addErr').textContent = '';
+      $('addForm').classList.remove('open');
+      showToast('✅ Контакт добавлен');
+    });
+  }).catch(function(e){
+    err.textContent = 'Ошибка: ' + e.message;
+  });
+}
+
+/* ===== СПИСОК ЧАТОВ ===== */
+function renderChatList(){
+  var list = $('chatList');
+  list.innerHTML = '';
+  var q = ($('searchInp').value || '').toLowerCase();
+  
+  if (!contactsList.length) {
+    list.innerHTML = '<div class="empty-hint">Нет контактов.<br>Откройте «Контакты» и добавьте по ID-коду.</div>';
+    return;
+  }
+  
+  // Загружаем данные пользователей
+  db.ref('users').once('value').then(function(snap){
+    var allUsers = snap.val() || {};
+    list.innerHTML = '';
+    
+    contactsList.forEach(function(key){
+      var u = allUsers[key];
+      if (!u) return;
+      if (q && u.displayName.toLowerCase().indexOf(q) === -1 && key.indexOf(q) === -1) return;
+      
+      // Последнее сообщение
+      var dKey = dialogKey(currentUserKey, key);
+      db.ref('messages/' + dKey).limitToLast(1).once('value').then(function(msgSnap){
+        var msgs = msgSnap.val() || {};
+        var lastMsg = null;
+        Object.keys(msgs).forEach(function(k){ lastMsg = msgs[k]; });
+        
+        var preview = lastMsg ? lastMsg.text : 'Нет сообщений';
+        var time = lastMsg ? lastMsg.time : '';
+        
+        var div = document.createElement('div');
+        div.className = 'chat-item';
+        div.onclick = function(){ openChat(key); };
+        
+        var av = u.avatar ? '<div class="chat-av" style="background-image:url(' + u.avatar + ')"></div>' : '<div class="chat-av">' + escapeHtml(u.displayName[0]) + '</div>';
+        
+        div.innerHTML = av + '<div class="chat-info"><div class="chat-top"><span class="chat-name">' + escapeHtml(u.displayName) + '</span><span class="chat-time">' + time + '</span></div><div class="chat-prev"><span class="chat-msg">' + escapeHtml(preview) + '</span></div></div>';
+        list.appendChild(div);
+      });
+    });
+  });
+}
+
+/* ===== ОТКРЫТИЕ ЧАТА ===== */
+function openChat(partnerKey){
+  currentChat = partnerKey;
+  db.ref('users/' + partnerKey).once('value').then(function(snap){
+    var u = snap.val();
+    if (!u) { showToast('Пользователь не найден'); return; }
+    
+    $('chatName').textContent = u.displayName;
+    $('chatAv').textContent = u.displayName[0];
+    $('chatStatus').textContent = '@' + u.username;
+    $('chatScreen').classList.add('open');
+    
+    // Слушаем сообщения
+    var dKey = dialogKey(currentUserKey, partnerKey);
+    if (messagesListener) messagesListener.off();
+    messagesListener = db.ref('messages/' + dKey);
+    messagesListener.on('value', function(msgSnap){
+      var data = msgSnap.val() || {};
+      var msgs = Object.keys(data).map(function(k){ 
+        var m = data[k]; 
+        m._key = k; 
+        return m; 
+      });
+      msgs.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+      renderMessages(msgs);
+    });
+  });
+}
+
+function closeChat(){
+  $('chatScreen').classList.remove('open');
+  if (messagesListener) { messagesListener.off(); messagesListener = null; }
+  currentChat = null;
+  renderChatList();
+}
+
+function renderMessages(msgs){
+  var area = $('messagesArea');
+  area.innerHTML = '';
+  
+  if (!msgs.length) {
+    area.innerHTML = '<div class="empty-hint">Начните переписку 👋</div>';
+    return;
+  }
+  
+  msgs.forEach(function(m){
+    var div = document.createElement('div');
+    var isOut = m.from === currentUserKey;
+    div.className = 'msg ' + (isOut ? 'out' : 'in');
+    div.innerHTML = escapeHtml(m.text) + '<span class="msg-time">' + (m.time || '') + '</span>';
+    area.appendChild(div);
+  });
+  area.scrollTop = area.scrollHeight;
+}
+
+/* ===== ОТПРАВКА ===== */
+function sendMsg(){
+  if (!currentChat) return;
+  var inp = $('msgInput');
+  var text = inp.value.trim();
+  if (!text) return;
+  
+  var dKey = dialogKey(currentUserKey, currentChat);
+  var msgId = db.ref('messages/' + dKey).push().key;
+  var msg = {
+    from: currentUserKey,
+    to: currentChat,
+    text: text,
+    time: nowTime(),
+    ts: Date.now()
+  };
+  
+  db.ref('messages/' + dKey + '/' + msgId).set(msg).then(function(){
+    inp.value = '';
+  }).catch(function(e){
+    showToast('Ошибка отправки: ' + e.message);
+  });
+}
+
+/* ===== КОНТАКТЫ / ПРОФИЛЬ ===== */
+function switchTab(tab){
+  closeContacts(); closeSettings(); closeShop();
+  if (tab === 'contacts') { $('contactsScreen').classList.add('open'); renderContactsList(); }
+  else if (tab === 'settings') { $('settingsScreen').classList.add('open'); renderSettings(); }
+  document.querySelectorAll('.nav-item').forEach(function(el, i){
+    el.classList.toggle('active', ['chats', 'contacts', 'settings'][i] === tab);
+  });
+}
+
+function closeContacts(){ $('contactsScreen').classList.remove('open'); }
+function closeSettings(){ $('settingsScreen').classList.remove('open'); }
+function closeShop(){ $('shopScreen').classList.remove('open'); }
+
+function renderContactsList(){
+  var list = $('contactsList');
+  list.innerHTML = '';
+  
+  if (!contactsList.length) {
+    list.innerHTML = '<div class="empty-hint">Нет контактов</div>';
+    return;
+  }
+  
+  db.ref('users').once('value').then(function(snap){
+    var all = snap.val() || {};
+    list.innerHTML = '';
+    contactsList.forEach(function(key){
+      var u = all[key];
+      if (!u) return;
+      var div = document.createElement('div');
+      div.className = 'contact-item';
+      div.onclick = function(){ closeContacts(); openChat(key); };
+      var av = u.avatar ? '<div class="contact-av" style="background-image:url(' + u.avatar + ')"></div>' : '<div class="contact-av">' + escapeHtml(u.displayName[0]) + '</div>';
+      div.innerHTML = av + '<div class="contact-info"><div class="contact-name">' + escapeHtml(u.displayName) + '</div><div class="contact-uname">@' + escapeHtml(u.username) + ' · ' + escapeHtml(u.code || '—') + '</div></div>';
+      list.appendChild(div);
+    });
+  });
+}
+
+function renderSettings(){
+  $('profileName').textContent = currentUser.displayName;
+  $('profileUsername').textContent = '@' + currentUser.username;
+  $('profileAvatarDisplay').textContent = currentUser.displayName[0].toUpperCase();
+  $('myCode').textContent = currentUser.code || '—';
+  $('setCrystals').textContent = (currentUser.crystals || 0).toLocaleString();
+  $('setContactsCount').textContent = contactsList.length;
+}
+
+function copyMyCode(){
+  var code = currentUser.code;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(function(){
+      showToast('📋 Скопировано: ' + code);
+    });
+  } else {
+    showToast('Код: ' + code);
+  }
+}
+
+/* ===== МАГАЗИН ===== */
+function openShop(){
+  $('shopScreen').classList.add('open');
+  updateCrystals();
+  renderShop();
+}
+
+function renderShop(){
+  var grid = $('giftGrid');
+  grid.innerHTML = '';
+  GIFT_CATALOG.forEach(function(g){
+    var canBuy = (currentUser.crystals || 0) >= g.price;
+    var div = document.createElement('div');
+    div.className = 'gift-card';
+    div.style.background = g.bg;
+    div.innerHTML = '<div class="gift-badge">' + (g.rarity === 'Божественный' ? '👑' : '') + '</div>' +
+      '<div class="gift-visual"><span class="g-emoji">' + g.emoji + '</span></div>' +
+      '<div class="gift-name">' + escapeHtml(g.name) + '</div>' +
+      '<div class="gift-price">' + g.price.toLocaleString() + ' 💎</div>';
+    div.onclick = function(){
+      if (!canBuy) { showToast('Мало 💎'); return; }
+      if (!confirm('Купить «' + g.name + '» за ' + g.price.toLocaleString() + ' 💎?')) return;
+      currentUser.crystals -= g.price;
+      db.ref('users/' + currentUserKey + '/crystals').set(currentUser.crystals);
+      updateCrystals();
+      renderShop();
+      showToast('🎁 Куплено: ' + g.name);
+    };
+    grid.appendChild(div);
+  });
+}
+
+/* ===== МОДАЛКА / ТОСТ ===== */
+function showToast(text){
+  var t = $('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+/* ===== ВОССТАНОВЛЕНИЕ СЕССИИ ===== */
+(function restoreSession(){
+  var saved = localStorage.getItem('r_session');
+  if (saved && firebaseOK) {
+    db.ref('users/' + saved).once('value').then(function(snap){
+      var u = snap.val();
+      if (u) {
+        currentUserKey = saved;
+        currentUser = u;
+        enterApp();
+      }
+    });
+  }
+})();
+
+/* ===== ЭКСПОРТ ===== */
+window.doAuth = doAuth;
+window.toggleMode = toggleMode;
+window.toggleEye = toggleEye;
+window.logout = logout;
+window.switchTab = switchTab;
+window.openChat = openChat;
+window.closeChat = closeChat;
+window.sendMsg = sendMsg;
+window.openShop = openShop;
+window.closeShop = closeShop;
+window.closeContacts = closeContacts;
+window.closeSettings = closeSettings;
+window.toggleAddForm = toggleAddForm;
+window.addContact = addContact;
+window.copyMyCode = copyMyCode;
+
+})();
+</script>
+</body>
+</html>
